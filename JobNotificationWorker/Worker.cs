@@ -11,7 +11,7 @@ public class Worker(ILogger<Worker> logger, IConfiguration configuration, IEmail
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        // 1. Iniciar o consumidor do RabbitMQ
+
         var rabbitHost = configuration["RabbitMQ:HostName"] ?? "localhost";
         var factory = new ConnectionFactory { HostName = rabbitHost };
         using var connection = await factory.CreateConnectionAsync(stoppingToken);
@@ -42,10 +42,10 @@ public class Worker(ILogger<Worker> logger, IConfiguration configuration, IEmail
 
         logger.LogInformation("🚀 Worker ligado ao RabbitMQ e à escuta de eventos!");
 
-        // 2. Cronjob Diário com PeriodicTimer
+
         using var timer = new PeriodicTimer(TimeSpan.FromDays(1));
 
-        // Executar uma verificação logo no arranque
+
         await CheckStaleApplicationsAsync();
 
         while (!stoppingToken.IsCancellationRequested && await timer.WaitForNextTickAsync(stoppingToken))
@@ -61,10 +61,10 @@ public class Worker(ILogger<Worker> logger, IConfiguration configuration, IEmail
             var connectionString = configuration.GetConnectionString("DefaultConnection");
             await using var dbConnection = new NpgsqlConnection(connectionString);
 
-            // Regra dos 14 dias:
+
             var dataLimite = DateTime.UtcNow.AddDays(-14);
 
-            // SQL com JOIN para trazer o nome da empresa:
+
             var sql = """
                 SELECT a."Id", a."Titulo", a."DataCriacao", a."Estado", c."Nome" AS "NomeEmpresa"
                 FROM "Applications" a
@@ -91,7 +91,7 @@ public class Worker(ILogger<Worker> logger, IConfiguration configuration, IEmail
                     <p>Considera enviar um email de follow-up para demonstrar interesse!</p>
                 """;
 
-                await Task.Delay(1100); // 1.1 segundos de intervalo
+                await Task.Delay(1100); 
 
                 await emailSender.SendEmailAsync("candidato@jobtracker.com", subject, htmlBody);
             }

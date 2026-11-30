@@ -12,7 +12,8 @@ public class Worker(ILogger<Worker> logger, IConfiguration configuration, IEmail
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         // 1. Iniciar o consumidor do RabbitMQ
-        var factory = new ConnectionFactory { HostName = "localhost" };
+        var rabbitHost = configuration["RabbitMQ:HostName"] ?? "localhost";
+        var factory = new ConnectionFactory { HostName = rabbitHost };
         using var connection = await factory.CreateConnectionAsync(stoppingToken);
         using var channel = await connection.CreateChannelAsync(cancellationToken: stoppingToken);
 
